@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="description" content="Re:DLE — Gra w zgadywanie postaci z Re:Zero po cechach (płeć, rasa, frakcja, włosy, źródło mocy, żywioł i sezon debiutu) w trybie nielimitowanych losowań.">
+  <meta name="theme-color" content="#877ce8">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Re:DLE">
+  <meta property="og:url" content="https://niekapi.github.io/Re-DLE/">
+  <meta property="og:title" content="Re:DLE — Zgadnij postać z Re:Zero">
+  <meta property="og:description" content="Zgaduj postacie z Re:Zero po ich cechach bez limitu dziennego — nowa losowa postać w każdej rundzie + ochrona przed spoilerami S1–S4.">
+  <meta property="og:image" content="https://niekapi.github.io/Re-DLE/assets/img/bg2.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="736">
+  <meta property="og:image:height" content="414">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Re:DLE — Zgadnij postać z Re:Zero">
+  <meta name="twitter:description" content="Zgaduj postacie z Re:Zero po ich cechach w trybie nielimitowanych losowań + eksport wyniku PNG.">
+  <meta name="twitter:image" content="https://niekapi.github.io/Re-DLE/assets/img/bg2.jpg">
+  <title>Re:DLE — Zgadnij postać z Re:Zero</title>
+
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/img/favicon.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/img/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <noscript><style>.page-transition{display:none!important}</style></noscript>
+</head>
+<body class="scene-snow">
+  <!-- Cinematic center-split cross-page transition veil -->
+  <div class="page-transition is-entering" id="page-transition" aria-hidden="true">
+    <div class="page-transition-half page-transition-half--top"></div>
+    <div class="page-transition-half page-transition-half--bottom"></div>
+    <div class="page-transition-line"></div>
+    <div class="page-transition-mark">
+      <img src="assets/img/favicon.png" alt="" width="28" height="28" decoding="async">
+      <span class="page-transition-label" id="page-transition-label">DLE</span>
+    </div>
+  </div>
+
+  <!-- Lightweight atmospheric backdrop (animated snow.mp4 + instant bg2.jpg fallback) -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-image" id="bg-image"></div>
+    <video
+      class="bg-video"
+      id="bg-video"
+      autoplay
+      loop
+      muted
+      playsinline
+      preload="auto"
+      poster="assets/img/bg2.jpg"
+      aria-hidden="true"
+    >
+      <source src="assets/video/snow.mp4" type="video/mp4">
+    </video>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <!-- Minimal top bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button
+        type="button"
+        class="nav-trigger"
+        id="nav-trigger"
+        aria-expanded="false"
+        aria-controls="side-drawer"
+        aria-label="Otwórz menu nawigacji"
+        title="Otwórz menu (Re:DLE)"
+      >
+        <svg class="nav-trigger-bars" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <line x1="3" y1="7" x2="21" y2="7"/>
+          <line x1="3" y1="12" x2="17" y2="12"/>
+          <line x1="3" y1="17" x2="21" y2="17"/>
+        </svg>
+        <img src="assets/img/favicon.png" alt="Re:" class="topbar-icon" width="20" height="20" decoding="async">
+        <span class="mono-label topbar-brand">DLE</span>
+        <span class="pulse-dot" id="global-status-dot" aria-hidden="true"></span>
+      </button>
+
+      <div class="topbar-controls">
+        <!-- Looped 5-track OST player -->
+        <div class="audio-bar" id="audio-bar" role="region" aria-label="Odtwarzacz muzyki Re:Zero">
+          <button type="button" class="audio-btn" id="audio-toggle" aria-label="Odtwórz lub wstrzymaj muzykę" title="Odtwórz / wstrzymaj muzykę (pętla 5 utworów)">
+            <svg class="icon-play" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="6 4 20 12 6 20 6 4"/>
+            </svg>
+            <svg class="icon-pause" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4" height="16"/>
+              <rect x="14" y="4" width="4" height="16"/>
+            </svg>
+          </button>
+
+          <button type="button" class="audio-track-btn" id="audio-track-btn" title="Kliknij, aby odtworzyć lub wstrzymać">
+            <span class="audio-track-name" id="audio-track-name">Memento</span>
+            <span class="audio-track-idx" id="audio-track-idx">1/5</span>
+          </button>
+
+          <button type="button" class="audio-btn audio-btn--next" id="audio-next" aria-label="Następny utwór" title="Następny utwór w pętli">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <polygon points="5 4 15 12 5 20 5 4"/>
+              <rect x="17" y="4" width="2.5" height="16"/>
+            </svg>
+          </button>
+
+          <input
+            type="range"
+            id="audio-volume"
+            class="audio-volume"
+            min="0"
+            max="100"
+            step="5"
+            value="35"
+            aria-label="Głośność muzyki"
+            title="Głośność muzyki"
+          >
+        </div>
+      </div>
+    </div>
+    <div
+      class="audio-progress-track"
+      id="audio-progress-track"
+      role="slider"
+      tabindex="0"
+      aria-label="Przewijanie muzyki"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      title="Kliknij lub przeciągnij, aby przewinąć utwór"
+    >
+      <div class="audio-progress-rail" aria-hidden="true">
+        <div class="audio-progress-fill" id="audio-progress-fill"></div>
+      </div>
+      <div class="audio-progress-thumb" id="audio-progress-thumb" aria-hidden="true"></div>
+      <div class="audio-progress-tooltip" id="audio-progress-tooltip" aria-hidden="true">0:00 / 0:00</div>
+    </div>
+  </header>
+
+  <!-- Slide-out left navigation drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" aria-hidden="true"></div>
+  <aside class="side-drawer" id="side-drawer" aria-label="Menu stron Re:Zero" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-brand">
+        <img src="assets/img/favicon.png" alt="Re:" class="topbar-icon" width="22" height="22" decoding="async">
+        <span class="mono-label topbar-brand">DLE</span>
+      </div>
+      <button type="button" class="drawer-close" id="drawer-close" aria-label="Zamknij menu" title="Zamknij (Esc)">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <line x1="18" y1="6" x2="6" y2="18"/>
+          <line x1="6" y1="6" x2="18" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-section-label">NAWIGACJA</div>
+    <nav class="drawer-nav">
+      <a href="../main_site/index.html" class="drawer-link" id="nav-link-main" data-transition-label="COUNTER">
+        <span class="drawer-link-index">01</span>
+        <span class="drawer-link-body">
+          <span class="drawer-link-title">Odliczanie</span>
+          <span class="drawer-link-sub">Licznik dzienny, S1&ndash;S4 i symulator</span>
+        </span>
+      </a>
+
+      <a href="../sub_site_rankings/index.html" class="drawer-link" id="nav-link-rankings" data-transition-label="LIST">
+        <span class="drawer-link-index">02</span>
+        <span class="drawer-link-body">
+          <span class="drawer-link-title">Rankingi</span>
+          <span class="drawer-link-sub">Oceny odcinków, Tier Lista i postacie</span>
+        </span>
+      </a>
+
+      <a href="../sub_site_quiz/index.html" class="drawer-link" id="nav-link-quiz" data-transition-label="QUIZ">
+        <span class="drawer-link-index">03</span>
+        <span class="drawer-link-body">
+          <span class="drawer-link-title">Quiz</span>
+          <span class="drawer-link-sub">Pytania tekstowe: fabuła, cytaty i lore</span>
+        </span>
+      </a>
+
+      <a href="../sub_site_cut/index.html" class="drawer-link" id="nav-link-cut" data-transition-label="CUT">
+        <span class="drawer-link-index">04</span>
+        <span class="drawer-link-body">
+          <span class="drawer-link-title">Ucięty Content</span>
+          <span class="drawer-link-sub">Wycięte sceny i sekrety z Light Novel</span>
+        </span>
+      </a>
+
+      <a href="../sub_site_if/index.html" class="drawer-link" id="nav-link-if" data-transition-label="IF">
+        <span class="drawer-link-index">05</span>
+        <span class="drawer-link-body">
+          <span class="drawer-link-title">Ścieżki IF</span>
+          <span class="drawer-link-sub">Alternatywne linie czasowe grzechów</span>
+        </span>
+      </a>
+
+      <a href="index.html" class="drawer-link is-current" id="nav-link-dle" data-transition-label="DLE" aria-current="page">
+        <span class="drawer-link-index">06</span>
+        <span class="drawer-link-body">
+          <span class="drawer-link-title">Re:DLE</span>
+          <span class="drawer-link-sub">Zgadnij postać po cechach (bez limitu)</span>
+        </span>
+      </a>
+    </nav>
+
+    <div class="drawer-footer">
+      <span>RE:ZERO &middot; ZAKŁAD 2026</span>
+      <span>ESC, ABY ZAMKNĄĆ</span>
+    </div>
+  </aside>
+
+  <main class="page-main">
+    <!-- Compact Masthead -->
+    <section class="hero-masthead" aria-label="Nagłówek Re:DLE">
+      <div class="brand-lockup">
+        <img
+          src="assets/img/logo-dle.png"
+          alt="Re:DLE"
+          class="brand-logo"
+          width="780"
+          height="270"
+          decoding="async"
+        >
+      </div>
+      <div class="hero-divider" aria-hidden="true">
+        <span></span>
+        <i class="diamond"></i>
+        <span></span>
+      </div>
+      <p class="hero-subtitle">
+        <strong>ZGADNIJ POSTAĆ RE:ZERO PO CECHACH</strong> &middot; LOSOWANIE BEZ LIMITU DZIENNEGO
+      </p>
+    </section>
+
+    <!-- Personal Records Strip -->
+    <section class="stats-strip" aria-label="Twoje statystyki Re:DLE">
+      <div class="stat-box">
+        <span class="mini-label">ODGADNIĘTE</span>
+        <span class="stat-val" id="stat-wins">0</span>
+        <span class="stat-sub" id="stat-avg-tries">Średnia prób: &mdash;</span>
+      </div>
+      <div class="stat-box">
+        <span class="mini-label">AKTUALNA SERIA</span>
+        <span class="stat-val" id="stat-streak">0</span>
+        <span class="stat-sub">Odgadniętych z rzędu</span>
+      </div>
+      <div class="stat-box">
+        <span class="mini-label">REKORD SERII</span>
+        <span class="stat-val" id="stat-best-streak">0</span>
+        <span class="stat-sub">Najdłuższa seria zwycięstw</span>
+      </div>
+      <div class="stat-box">
+        <span class="mini-label">NAJLEPSZA RUNDA</span>
+        <span class="stat-val" id="stat-best-tries">&mdash;</span>
+        <span class="stat-sub" id="stat-pool-badge">Pula: 41 postaci</span>
+      </div>
+    </section>
+
+    <!-- Spoiler Guard & Round Controls -->
+    <section class="panel-shell dle-controls" aria-label="Ustawienia gry Re:DLE">
+      <div class="dle-controls-row">
+        <div class="setup-group">
+          <span class="eyebrow">OCHRONA PRZED SPOILERAMI &middot; PULA POSTACI</span>
+          <div class="pill-group" id="scope-group" role="group" aria-label="Zakres sezonów">
+            <button type="button" class="pill-btn" data-scope="1">Tylko S1</button>
+            <button type="button" class="pill-btn is-active" data-scope="2">S1&ndash;S2 (Bez spoilerów S3+)</button>
+            <button type="button" class="pill-btn" data-scope="3">S1&ndash;S3</button>
+            <button type="button" class="pill-btn" data-scope="4">Całość S1&ndash;S4 (48)</button>
+          </div>
+        </div>
+
+        <div class="dle-round-actions">
+          <button type="button" class="btn-ghost btn-sm" id="btn-toggle-roster" aria-expanded="false">
+            Lista postaci
+          </button>
+          <button type="button" class="btn-ghost btn-sm" id="btn-give-up">
+            Poddaj się
+          </button>
+          <button type="button" class="btn-primary btn-sm" id="btn-new-round">
+            Nowa postać
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search Input & Roster Picker Panel -->
+    <section class="panel-shell dle-input-shell" id="dle-input-shell" aria-label="Wpisz postać">
+      <div class="dle-input-top">
+        <div class="dle-search-wrap" id="dle-search-wrap">
+          <div class="dle-search-box">
+            <svg class="dle-search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <input
+              type="text"
+              id="dle-search-input"
+              class="dle-search-input"
+              placeholder="Wpisz imię postaci (np. Emilia, Subaru, Rem, Reinhard)..."
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="Wyszukaj postać do odgadnięcia"
+              aria-autocomplete="list"
+              aria-controls="dle-suggestions"
+              aria-expanded="false"
+            >
+            <button type="button" class="btn-primary dle-submit-btn" id="btn-submit-guess">
+              Zgaduj
+            </button>
+          </div>
+          <div class="dle-suggestions" id="dle-suggestions" role="listbox" hidden></div>
+        </div>
+
+        <div class="dle-round-meta">
+          <span class="dle-try-counter" id="dle-try-counter">PRÓBA #0</span>
+          <span class="dle-remaining-meta" id="dle-remaining-meta">Pozostało 41 postaci</span>
+        </div>
+      </div>
+
+      <!-- Optional Visual Roster Picker -->
+      <div class="dle-roster-drawer" id="dle-roster-drawer" hidden>
+        <div class="dle-roster-head">
+          <span class="mini-label">KLIKNIJ PORTRET, ABY ODGADNĄĆ POSTAĆ Z AKTYWNEJ PULI</span>
+          <span class="mini-label" id="dle-roster-count">41 dostępnych</span>
+        </div>
+        <div class="dle-roster-grid" id="dle-roster-grid"></div>
+      </div>
+    </section>
+
+    <!-- Victory / Reveal Banner (shown after win or give up) -->
+    <section class="panel-shell dle-outcome" id="dle-outcome" hidden aria-live="polite">
+      <div class="dle-outcome-inner">
+        <div class="dle-outcome-avatar-wrap">
+          <img id="outcome-avatar" class="dle-outcome-avatar" src="" alt="" width="112" height="112" decoding="async">
+        </div>
+        <div class="dle-outcome-body">
+          <div class="dle-outcome-badges">
+            <span class="dle-outcome-verdict" id="outcome-verdict">ODGADNIĘTO!</span>
+            <span class="dle-outcome-tries" id="outcome-tries">3 PRÓBY</span>
+            <span class="dle-outcome-record" id="outcome-record" hidden>NOWY REKORD!</span>
+          </div>
+          <h2 class="dle-outcome-name" id="outcome-name">Emilia</h2>
+          <p class="dle-outcome-role" id="outcome-role">Kandydatka na Królową · Obóz Emilii</p>
+          <p class="dle-outcome-bio" id="outcome-bio"></p>
+          <div class="dle-outcome-actions">
+            <button type="button" class="btn-primary" id="btn-outcome-next">
+              <span>Wylosuj kolejną postać</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </button>
+            <button type="button" class="btn-ghost" id="btn-copy-grid">
+              Kopiuj siatkę wyniku
+            </button>
+            <button type="button" class="btn-ghost" id="btn-export-dle-png">
+              Pobierz kartę PNG
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Re:DLE Comparison Table -->
+    <section class="panel-shell dle-board-shell" aria-label="Tabela trafień Re:DLE">
+      <div class="toolbar-row">
+        <span class="eyebrow">TABELA CECH &middot; NAJNOWSZA PRÓBA NA GÓRZE</span>
+        <span class="mini-label" id="dle-board-status">Wpisz pierwszą postać, aby rozpocząć dedukcję</span>
+      </div>
+
+      <div class="dle-board-scroll" id="dle-board-scroll">
+        <div class="dle-grid-header" role="row">
+          <div class="dle-th dle-th--char">POSTAĆ</div>
+          <div class="dle-th">PŁEĆ</div>
+          <div class="dle-th">RASA</div>
+          <div class="dle-th">FRAKCJA</div>
+          <div class="dle-th">WŁOSY</div>
+          <div class="dle-th">ŹRÓDŁO MOCY</div>
+          <div class="dle-th">ŻYWIOŁ</div>
+          <div class="dle-th">DEBIUT</div>
+        </div>
+
+        <div class="dle-rows" id="dle-rows" role="list">
+          <!-- Rendered dynamically by script.js -->
+        </div>
+
+        <div class="dle-empty-state" id="dle-empty-state">
+          <div class="dle-empty-diamond" aria-hidden="true"></div>
+          <p class="dle-empty-title">Wylosowano ukrytą postać z Re:Zero!</p>
+          <p class="dle-empty-sub">Wybierz dowolną postać powyżej — każdy kafel podpowie, które cechy się zgadzają, a które prowadzą w inną stronę.</p>
+        </div>
+      </div>
+
+      <!-- Color Legend -->
+      <div class="dle-legend" aria-label="Legenda kolorów">
+        <div class="dle-legend-item">
+          <span class="dle-swatch dle-swatch--exact"></span>
+          <span>Dokładne trafienie</span>
+        </div>
+        <div class="dle-legend-item">
+          <span class="dle-swatch dle-swatch--partial"></span>
+          <span>Częściowe trafienie (wspólna moc / żywioł)</span>
+        </div>
+        <div class="dle-legend-item">
+          <span class="dle-swatch dle-swatch--wrong"></span>
+          <span>Brak zgodności</span>
+        </div>
+        <div class="dle-legend-item">
+          <span class="dle-swatch dle-swatch--arrow">&uarr;&darr;</span>
+          <span>Debiut w późniejszym (&uarr;) lub wcześniejszym (&darr;) sezonie</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-note">
+        Statystyki Re:DLE zapisują się lokalnie w przeglądarce (<code>localStorage</code>) &middot; Każda runda losuje nową postać z wybranego zakresu sezonów.
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <audio id="bg-audio" preload="metadata"></audio>
+
+  <script src="script.js"></script>
+</body>
+</html>
